@@ -1,0 +1,74 @@
+﻿<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Perception Trainer – Fußball</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="logo">PT</div>
+      <div>
+        <div class="title">Perception Trainer</div>
+        <div class="subtitle">Wahrnehmung • Scanning • Peripherie • Tracking</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnTheme" class="btn ghost" title="Theme wechseln">🌗</button>
+      <button id="btnReset" class="btn danger ghost" title="Alle Daten löschen">Reset</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="sidebar">
+      <nav class="nav">
+        <button class="nav-item active" data-view="home">Start</button>
+        <button class="nav-item" data-view="peripheral">Peripheral Reaction</button>
+        <button class="nav-item" data-view="mot">MOT Tracking</button>
+        <button class="nav-item" data-view="snapshot">Snapshot Recall</button>
+        <button class="nav-item" data-view="progress">Progress</button>
+      </nav>
+
+      <section class="panel">
+        <h3>Allgemein</h3>
+        <label class="toggle">
+          <input type="checkbox" id="chkBeep" />
+          <span>Signalton bei Stimulus</span>
+        </label>
+
+        <label class="toggle">
+          <input type="checkbox" id="chkOcclusion" />
+          <span>Okklusion-Hinweis (rechtes Auge abdecken)</span>
+        </label>
+
+        <p class="hint">
+          Tipp: Bei dir ist rechts dominant → wenn du Okklusion nutzt, decke kurzzeitig das <b>rechte</b> Auge ab.
+          Stoppe sofort bei Schwindel / Kopfschmerz.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h3>Shortcuts</h3>
+        <ul class="small">
+          <li><b>Space</b>: Start / Pause (in Übungen)</li>
+          <li><b>Esc</b>: Stop / zurück</li>
+          <li><b>F</b>: Vollbild (wenn Browser erlaubt)</li>
+        </ul>
+      </section>
+    </aside>
+
+    <section class="content">
+      <div id="viewRoot" class="view"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Lokale App • speichert nur im Browser (localStorage)</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
