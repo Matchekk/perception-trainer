@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": true,
+    "tsBuildInfoFile": "../../node_modules/.cache/trainer.tsbuildinfo",
+    "types": ["vite/client"]
+  },
+  "include": ["src", "vite.config.ts"],
+  "references": [
+    { "path": "../../packages/scenario-schema" },
+    { "path": "../../packages/training-engine" },
+    { "path": "../../packages/metrics" },
+    { "path": "../../packages/adaptive-difficulty" },
+    { "path": "../../packages/head-tracking" }
+  ]
+}

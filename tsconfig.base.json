@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": false,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "ignoreDeprecations": "6.0",
+    "noUncheckedIndexedAccess": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "baseUrl": ".",
+    "paths": {
+      "@perception/scenario-schema": ["packages/scenario-schema/src/index.ts"],
+      "@perception/training-engine": ["packages/training-engine/src/index.ts"],
+      "@perception/metrics": ["packages/metrics/src/index.ts"],
+      "@perception/adaptive-difficulty": ["packages/adaptive-difficulty/src/index.ts"],
+      "@perception/head-tracking": ["packages/head-tracking/src/index.ts"]
+    }
+  }
+}
