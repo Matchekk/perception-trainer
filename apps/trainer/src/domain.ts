@@ -66,6 +66,7 @@ export interface Preferences {
   reducedMotion: boolean;
   highContrast: boolean;
   cameraEnabled: boolean;
+  cameraYawInverted: boolean;
   theme: 'dark' | 'light';
 }
 

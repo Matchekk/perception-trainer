@@ -13,7 +13,7 @@ export function ProfileView({ sessions, preferences, onSettings }: { sessions: r
         </article>
         <div className="settings-list">
           <button onClick={onSettings}><Gamepad2 /><div><strong>Steuerung & Komfort</strong><span>Tastatur, Touch, reduzierte Bewegung</span></div><span>{preferences.reducedMotion ? 'Reduziert' : 'Standard'}</span></button>
-          <button onClick={onSettings}><Camera /><div><strong>Kopfbewegung</strong><span>Optional, lokal verarbeitet, kein Eye Tracking</span></div><span>{preferences.cameraEnabled ? 'Aktiv' : 'Aus'}</span></button>
+          <button onClick={onSettings}><Camera /><div><strong>Kopfbewegung</strong><span>Optional, lokal verarbeitet, kein Eye Tracking</span></div><span>{preferences.cameraEnabled ? preferences.cameraYawInverted ? 'Invertiert' : 'Aktiv' : 'Aus'}</span></button>
           <button onClick={onSettings}><Database /><div><strong>Lokale Trainingsdaten</strong><span>IndexedDB auf diesem Gerät</span></div><span>{sessions.length} Einheiten</span></button>
           <button onClick={onSettings}><ShieldCheck /><div><strong>Datenschutz</strong><span>Keine Frames oder Rohbilder gespeichert</span></div><span>Lokal</span></button>
         </div>

@@ -67,6 +67,7 @@ export const defaultPreferences: Preferences = {
     : false,
   highContrast: false,
   cameraEnabled: false,
+  cameraYawInverted: false,
   theme: 'dark',
 };
 

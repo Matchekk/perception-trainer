@@ -11,10 +11,16 @@ const idleSnapshot: Pick<HeadTrackingSnapshot, 'status' | 'sample' | 'calibrated
 };
 
 /** Starts the camera only after the user explicitly enables it for this session. */
-export function useHeadTracking(enabled: boolean, onYaw: (yaw: number) => void) {
+export function applyCameraYawDirection(yaw: number, inverted: boolean): number {
+  return inverted ? -yaw : yaw;
+}
+
+export function useHeadTracking(enabled: boolean, invertYaw: boolean, onYaw: (yaw: number) => void) {
   const [snapshot, setSnapshot] = useState(idleSnapshot);
   const onYawRef = useRef(onYaw);
+  const invertYawRef = useRef(invertYaw);
   onYawRef.current = onYaw;
+  invertYawRef.current = invertYaw;
 
   useEffect(() => {
     if (!enabled) {
@@ -42,7 +48,9 @@ export function useHeadTracking(enabled: boolean, onYaw: (yaw: number) => void) 
     });
     const unsubscribe = controller.subscribe((next) => {
       setSnapshot({ status: next.status, sample: next.sample, calibrated: next.calibrated, message: next.message });
-      if (next.sample && next.sample.confidence >= .55) onYawRef.current(next.sample.smoothedYawDeg);
+      if (next.sample && next.sample.confidence >= .55) {
+        onYawRef.current(applyCameraYawDirection(next.sample.smoothedYawDeg, invertYawRef.current));
+      }
     });
     void controller.start();
 

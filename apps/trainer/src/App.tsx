@@ -1,4 +1,4 @@
-import { Camera, Check, Moon, RotateCcw, Sun, Volume2, X } from 'lucide-react';
+import { ArrowLeftRight, Camera, Check, Moon, RotateCcw, Sun, Volume2, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import type { ModeId, Preferences, SessionRecord, ViewId } from './domain';
@@ -104,6 +104,13 @@ export function App() {
               </button>
               <button className="setting-row" onClick={() => updatePreferences({ ...preferences, cameraEnabled: !preferences.cameraEnabled })}>
                 <Camera /><div><strong>Kopfbewegung erkennen</strong><span>Optional, lokal verarbeitet, kein Eye Tracking</span></div><span className={`switch ${preferences.cameraEnabled ? 'on' : ''}`}><i /></span>
+              </button>
+              <button
+                className="setting-row"
+                aria-pressed={preferences.cameraYawInverted}
+                onClick={() => updatePreferences({ ...preferences, cameraYawInverted: !preferences.cameraYawInverted })}
+              >
+                <ArrowLeftRight /><div><strong>Kamerarichtung umkehren</strong><span>Aktivieren, wenn links und rechts vertauscht reagieren</span></div><span className={`switch ${preferences.cameraYawInverted ? 'on' : ''}`}><i /></span>
               </button>
             </div>
             <div className="settings-section danger-zone">

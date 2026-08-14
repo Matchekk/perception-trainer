@@ -80,7 +80,7 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
     if (Math.abs(clamped) >= 28) lastRelevantScanAt.current = performance.now();
   }, []);
 
-  const headTracking = useHeadTracking(cameraRequested, (nextYaw) => changeYaw(nextYaw, 'camera'));
+  const headTracking = useHeadTracking(cameraRequested, preferences.cameraYawInverted, (nextYaw) => changeYaw(nextYaw, 'camera'));
   const cameraLive = cameraRequested && ['tracking', 'calibrating', 'no-face', 'initializing', 'requesting-permission'].includes(headTracking.status);
   const cameraLabel = headTracking.status === 'calibrating' ? 'Kalibriert …'
     : headTracking.status === 'tracking' ? 'Kopfpose aktiv'
@@ -223,7 +223,7 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
             <div className="device-row">
               <div className="device-status"><Keyboard size={20} /><div><strong>Tastatur / Touch</strong><span>Bereit</span></div><Check size={18} /></div>
               <button className={`device-status interactive ${cameraLive ? 'selected' : ''}`} onClick={() => { const next = !cameraRequested; setCameraRequested(next); onPreferencesChange({ ...preferences, cameraEnabled: next }); }}>
-                <ScanFace size={20} /><div><strong>Kopfbewegung</strong><span>{cameraLabel}</span></div><span className="toggle-dot" />
+                <ScanFace size={20} /><div><strong>Kopfbewegung</strong><span>{cameraLabel}{preferences.cameraYawInverted ? ' · Richtung invertiert' : ''}</span></div><span className="toggle-dot" />
               </button>
             </div>
             {cameraRequested && <p className="privacy-note"><Camera size={16} /> Die Kamera erkennt ungefähre Kopfbewegungen lokal auf deinem Gerät. Sie misst keine Augenbewegungen und speichert keine Bilder. {headTracking.message}</p>}
