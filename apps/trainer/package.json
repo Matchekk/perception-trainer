@@ -1,0 +1,30 @@
+{
+  "name": "@perception/trainer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.17",
+    "@perception/adaptive-difficulty": "*",
+    "@perception/head-tracking": "*",
+    "@perception/metrics": "*",
+    "@perception/scenario-schema": "*",
+    "@perception/training-engine": "*",
+    "@react-three/drei": "latest",
+    "@react-three/fiber": "latest",
+    "idb-keyval": "latest",
+    "lucide-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "three": "latest",
+    "zustand": "latest"
+  },
+  "devDependencies": {
+    "@types/three": "latest"
+  }
+}

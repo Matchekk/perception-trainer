@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/scenario-schema" },
+    { "path": "./packages/training-engine" },
+    { "path": "./packages/metrics" },
+    { "path": "./packages/adaptive-difficulty" },
+    { "path": "./packages/head-tracking" },
+    { "path": "./apps/trainer" }
+  ]
+}
