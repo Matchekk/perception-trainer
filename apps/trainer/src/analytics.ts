@@ -10,7 +10,10 @@ function toAttemptMetric(result: TrialResult, sessionId: string, occurredAtMs: n
   const observed = Math.round(result.scanCoverage * targets);
   const pressure = Math.max(0, Math.min(1, (scenario?.pressure ?? 0) / 5));
   return {
-    attemptId: result.id,
+    // Older app versions only guaranteed result IDs inside a session. Keep the
+    // metrics identity stable and globally unique when legacy sessions are
+    // aggregated together.
+    attemptId: `${sessionId}:${result.id}`,
     sessionId,
     scenarioId: result.scenarioId,
     scenarioFamilyId: result.familyId,
@@ -35,7 +38,26 @@ function toAttemptMetric(result: TrialResult, sessionId: string, occurredAtMs: n
 }
 
 export function attemptsFromSessions(sessions: readonly SessionRecord[]): AttemptMetrics[] {
-  return sessions.flatMap((session) => session.results.map((result, index) => toAttemptMetric(result, session.id, Date.parse(result.createdAt) || Date.parse(session.completedAt) + index)));
+  const attempts: AttemptMetrics[] = [];
+  const seenAttemptIds = new Set<string>();
+
+  for (const session of sessions) {
+    for (const [index, result] of session.results.entries()) {
+      const attempt = toAttemptMetric(
+        result,
+        session.id,
+        Date.parse(result.createdAt) || Date.parse(session.completedAt) + index,
+      );
+
+      // Session persistence is idempotent, but a few pre-migration records may
+      // contain the same result twice. Count that logical attempt only once.
+      if (seenAttemptIds.has(attempt.attemptId)) continue;
+      seenAttemptIds.add(attempt.attemptId);
+      attempts.push(attempt);
+    }
+  }
+
+  return attempts;
 }
 
 export function buildAnalytics(sessions: readonly SessionRecord[]) {

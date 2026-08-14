@@ -199,6 +199,10 @@ button, a { touch-action: manipulation; }
 .settings-list button:hover { border-color:var(--line-strong); background:var(--surface-2); }.settings-list button > svg { color:var(--primary); }.settings-list button div { display:flex; flex-direction:column; gap:5px; }.settings-list button strong { font-size:14px; }.settings-list button span { color:var(--muted); font-size:11px; }
 
 .app-loading { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; color:var(--muted); font-size:12px; }
+.app-fatal-error { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:32px; text-align:center; color:var(--text); background:var(--background); }
+.app-fatal-error h1 { margin:0; font-size:clamp(24px, 4vw, 40px); }
+.app-fatal-error p { max-width:620px; margin:0; color:var(--muted); line-height:1.6; }
+.app-fatal-error > div { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:8px; }
 .icon-button { width:44px; height:44px; display:grid; place-items:center; border:1px solid var(--line); border-radius:12px; background:var(--surface); cursor:pointer; }
 .modal-backdrop { position:fixed; inset:0; z-index:100; padding:18px; display:grid; place-items:center; background:rgba(2,6,4,.72); backdrop-filter:blur(12px); }
 .settings-dialog { width:min(620px,100%); max-height:min(780px,94vh); overflow:auto; padding:28px; border:1px solid var(--line-strong); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); }

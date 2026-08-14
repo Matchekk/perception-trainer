@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { SessionRecord } from './domain';
 import { buildAnalytics } from './analytics';
 
-function session(results: SessionRecord['results']): SessionRecord {
-  return { id: 'session-1', mode: 'pressure-receive', split: 'train', startedAt: '2026-08-14T10:00:00Z', completedAt: '2026-08-14T10:05:00Z', results };
+function session(results: SessionRecord['results'], id = 'session-1'): SessionRecord {
+  return { id, mode: 'pressure-receive', split: 'train', startedAt: '2026-08-14T10:00:00Z', completedAt: '2026-08-14T10:05:00Z', results };
 }
 
 describe('app analytics adapter', () => {
@@ -32,5 +32,24 @@ describe('app analytics adapter', () => {
     const analytics = buildAnalytics([session([...baseline, ...exposed])]);
     expect(analytics.profile.pressureResilience.sampleSize).toBe(3);
     expect(analytics.profile.pressureResilience.score).not.toBeNull();
+  });
+
+  it('keeps legacy result IDs unique across sessions and ignores an idempotent duplicate', () => {
+    const result: SessionRecord['results'][number] = {
+      id: 'legacy-result', scenarioId: 'pr-closing-right-01', familyId: 'pressure-closing-right', mode: 'pressure-receive', split: 'train',
+      action: 'turn-left', correct: true, actionQuality: 1, decisionTimeMs: 850, scanCoverage: 1, scanTimingMs: 500,
+      inputSource: 'keyboard', createdAt: '2026-08-14T10:01:00Z',
+    };
+
+    const analytics = buildAnalytics([
+      session([result, result], 'legacy-session-a'),
+      session([result], 'legacy-session-b'),
+    ]);
+
+    expect(analytics.attempts.map(({ attemptId }) => attemptId)).toEqual([
+      'legacy-session-a:legacy-result',
+      'legacy-session-b:legacy-result',
+    ]);
+    expect(analytics.summary.attempts).toBe(2);
   });
 });
