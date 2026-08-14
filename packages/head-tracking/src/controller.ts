@@ -267,10 +267,12 @@ export class HeadTrackingController {
       !Number.isFinite(observation.timestampMs) ||
       !Number.isFinite(observation.yawDeg) ||
       !Number.isFinite(observation.confidence) ||
+      typeof observation.faceDetected !== "boolean" ||
       observation.confidence < 0 ||
       observation.confidence > 1
     ) {
       this.patch({
+        sample: null,
         error: new HeadTrackingError("invalid-observation", "Provider returned invalid head-pose data."),
       });
       return;

@@ -323,6 +323,12 @@ export function restoreTrainingMachineState(snapshot: unknown): TrainingMachineS
       throw new TypeError("Timed-out decision does not match the configured decision deadline.");
     }
   }
+  if (decision?.status === "submitted") {
+    const decisionDuration = phasePlan[decisionIndex]?.durationMs;
+    if (decisionDuration !== null && decisionDuration !== undefined && decision.responseTimeMs >= decisionDuration) {
+      throw new TypeError("Submitted decision exceeds the configured decision deadline.");
+    }
+  }
   const finishedPastDecision =
     decisionIndex >= 0 &&
     (phase === "feedback" ||

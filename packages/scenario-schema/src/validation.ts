@@ -165,6 +165,12 @@ export function validateScenario(input: unknown): ScenarioValidationResult {
     if (!finite(pitch.lengthM) || pitch.lengthM <= 0) issue(issues, "environment.pitch.lengthM", "out_of_range", "must be positive");
     if (!finite(pitch.widthM) || pitch.widthM <= 0) issue(issues, "environment.pitch.widthM", "out_of_range", "must be positive");
     if (pitch.surface !== "grass" && pitch.surface !== "artificial") issue(issues, "environment.pitch.surface", "invalid_value", "must be grass or artificial");
+    if (input.environment.timeOfDay !== undefined && !["day", "night"].includes(String(input.environment.timeOfDay))) {
+      issue(issues, "environment.timeOfDay", "invalid_value", "must be day or night");
+    }
+    if (input.environment.crowd !== undefined && !["off", "ambient", "pressure"].includes(String(input.environment.crowd))) {
+      issue(issues, "environment.crowd", "invalid_value", "must be off, ambient or pressure");
+    }
   }
 
   const actorIds = validateUniqueIds(input.actors, "actors", issues);
@@ -177,6 +183,9 @@ export function validateScenario(input: unknown): ScenarioValidationResult {
       issue(issues, `actors[${index}].team`, "invalid_value", "contains an unsupported team");
     }
     if (!footballPositions.has(String(actor.role))) issue(issues, `actors[${index}].role`, "invalid_value", "contains an unsupported football role");
+    if (actor.shirtNumber !== undefined && !finite(actor.shirtNumber)) {
+      issue(issues, `actors[${index}].shirtNumber`, "invalid_type", "must be a finite number");
+    }
     validateVector(actor.startPosition, `actors[${index}].startPosition`, issues);
     if (actor.startRotation !== undefined) validateRotation(actor.startRotation, `actors[${index}].startRotation`, issues);
     validateTrajectory(actor.trajectory, `actors[${index}].trajectory`, durationMs, issues);
@@ -316,6 +325,9 @@ export function validateScenario(input: unknown): ScenarioValidationResult {
         }
         if (match.addedMinutes !== undefined && (!Number.isSafeInteger(match.addedMinutes) || (match.addedMinutes as number) < 0)) {
           issue(issues, "pressure.match.addedMinutes", "out_of_range", "must be a non-negative integer");
+        }
+        if (match.objective !== undefined && !nonEmpty(match.objective)) {
+          issue(issues, "pressure.match.objective", "invalid_value", "must be a non-empty string");
         }
       }
     }

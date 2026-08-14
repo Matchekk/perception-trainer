@@ -16,7 +16,7 @@ interface Scene3DProps {
   reducedMotion: boolean;
 }
 
-class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+class SceneErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() { return { failed: true }; }
@@ -26,16 +26,46 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 
   render() {
-    if (this.state.failed) {
-      return (
-        <div className="scene-fallback" role="status">
-          <strong>3D-Darstellung nicht verfügbar</strong>
-          <span>Du kannst die Einheit mit der taktischen 2D-Ansicht fortsetzen.</span>
-        </div>
-      );
-    }
+    if (this.state.failed) return this.props.fallback;
     return this.props.children;
   }
+}
+
+function Tactical2DFallback({ scenario, phase, progress }: Scene3DProps) {
+  const point = (position: readonly [number, number]) => ({
+    x: THREE.MathUtils.clamp(50 + position[0] * 3, 7, 93),
+    y: THREE.MathUtils.clamp(66 - position[1] * 2.5, 7, 93),
+  });
+  const actors = phase === 'memory' ? [] : scenario.actors;
+  const ballFlight = phase === 'observe' || phase === 'scan' || phase === 'memory'
+    ? THREE.MathUtils.clamp(progress, 0, 1)
+    : phase === 'decision' || phase === 'feedback' ? 1 : 0;
+
+  return (
+    <div className="scene-fallback" role="status">
+      <strong>Taktische 2D-Ansicht</strong>
+      <svg viewBox="0 0 100 100" role="img" aria-label={`Taktische Ansicht: ${scenario.title}`} style={{ width: 'min(76vw, 620px)', maxHeight: '68vh' }}>
+        <rect x="2" y="2" width="96" height="96" rx="4" fill="#123c27" stroke="#8bd676" strokeWidth="1" />
+        <line x1="2" y1="50" x2="98" y2="50" stroke="#8bd676" strokeWidth=".6" />
+        <circle cx="50" cy="50" r="12" fill="none" stroke="#8bd676" strokeWidth=".6" />
+        <circle cx="50" cy="70" r="4" fill="#b8f24a" stroke="#07100d" strokeWidth="1.5" />
+        <text x="50" y="70" textAnchor="middle" dominantBaseline="central" fill="#07100d" fontSize="3.2" fontWeight="800">DU</text>
+        {actors.map((actor) => {
+          const position = (phase === 'decision' || phase === 'feedback') && actor.target ? actor.target : actor.position;
+          const { x, y } = point(position);
+          return (
+            <g key={actor.id}>
+              {actor.relevant && <circle cx={x} cy={y} r="5" fill="none" stroke="#f4ffba" strokeWidth="1" />}
+              <circle cx={x} cy={y} r="3.6" fill={actor.team === 'home' ? '#dfffa4' : '#ff6a78'} stroke="#07100d" strokeWidth="1" />
+              <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fill="#07100d" fontSize="3.2" fontWeight="800">{actor.shirt}</text>
+            </g>
+          );
+        })}
+        <circle cx="50" cy={92 - ballFlight * 25} r="2" fill="#fff" stroke="#07100d" strokeWidth=".8" />
+      </svg>
+      <span>3D ist nicht verfügbar. Timing und Aktionen bleiben unverändert.</span>
+    </div>
+  );
 }
 
 function CameraRig({ yaw, reducedMotion }: { yaw: number; reducedMotion: boolean }) {
@@ -190,15 +220,16 @@ function World(props: Scene3DProps) {
 }
 
 export function Scene3D(props: Scene3DProps) {
+  const fallback = <Tactical2DFallback {...props} />;
   return (
-    <SceneErrorBoundary>
+    <SceneErrorBoundary fallback={fallback}>
       <Canvas
         className="training-canvas"
         dpr={[1, 1.75]}
         shadows
         camera={{ position: [0, 1.72, 6.2], fov: 74, near: 0.05, far: 100 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
-        fallback={<div className="scene-fallback">3D wird vorbereitet …</div>}
+        fallback={fallback}
       >
         <Suspense fallback={null}>
           <World {...props} />

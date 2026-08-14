@@ -280,6 +280,8 @@ export class MediaPipeHeadTrackingProvider implements HeadTrackingProvider {
           context.onError(
             new HeadTrackingError("runtime-error", "Head-pose inference repeatedly failed.", { cause }),
           );
+          void this.stop();
+          return;
         }
       } finally {
         this.processingFrame = false;

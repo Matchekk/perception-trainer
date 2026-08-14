@@ -27,9 +27,23 @@ async function transaction<T>(storeName: string, mode: IDBTransactionMode, run: 
   return new Promise((resolve, reject) => {
     const tx = db.transaction(storeName, mode);
     const request = run(tx.objectStore(storeName));
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-    tx.oncomplete = () => db.close();
+    let result: T | undefined;
+    let settled = false;
+    request.onsuccess = () => { result = request.result; };
+    const fail = () => {
+      if (settled) return;
+      settled = true;
+      const error = tx.error ?? request.error ?? new Error('IndexedDB transaction failed.');
+      db.close();
+      reject(error);
+    };
+    tx.oncomplete = () => {
+      settled = true;
+      db.close();
+      resolve(result as T);
+    };
+    tx.onerror = fail;
+    tx.onabort = fail;
   });
 }
 
@@ -47,17 +61,26 @@ export async function saveSession(session: SessionRecord): Promise<void> {
 export async function clearLocalData(): Promise<void> {
   if (!('indexedDB' in window)) return;
   const db = await openDatabase();
-  await Promise.all([
-    new Promise<void>((resolve, reject) => {
-      const request = db.transaction(SESSIONS, 'readwrite').objectStore(SESSIONS).clear();
-      request.onsuccess = () => resolve(); request.onerror = () => reject(request.error);
-    }),
-    new Promise<void>((resolve, reject) => {
-      const request = db.transaction(SETTINGS, 'readwrite').objectStore(SETTINGS).clear();
-      request.onsuccess = () => resolve(); request.onerror = () => reject(request.error);
-    }),
-  ]);
-  db.close();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([SESSIONS, SETTINGS], 'readwrite');
+    tx.objectStore(SESSIONS).clear();
+    tx.objectStore(SETTINGS).clear();
+    let settled = false;
+    const fail = () => {
+      if (settled) return;
+      settled = true;
+      const error = tx.error ?? new Error('IndexedDB clear transaction failed.');
+      db.close();
+      reject(error);
+    };
+    tx.oncomplete = () => {
+      settled = true;
+      db.close();
+      resolve();
+    };
+    tx.onerror = fail;
+    tx.onabort = fail;
+  });
 }
 
 export const defaultPreferences: Preferences = {

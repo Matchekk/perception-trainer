@@ -80,7 +80,7 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
     if (Math.abs(clamped) >= 28) lastRelevantScanAt.current = performance.now();
   }, []);
 
-  const headTracking = useHeadTracking(cameraRequested, preferences.cameraYawInverted, (nextYaw) => changeYaw(nextYaw, 'camera'));
+  const headTracking = useHeadTracking(cameraRequested && screen !== 'debrief', preferences.cameraYawInverted, (nextYaw) => changeYaw(nextYaw, 'camera'));
   const cameraLive = cameraRequested && ['tracking', 'calibrating', 'no-face', 'initializing', 'requesting-permission'].includes(headTracking.status);
   const cameraLabel = headTracking.status === 'calibrating' ? 'Kalibriert …'
     : headTracking.status === 'tracking' ? 'Kopfpose aktiv'
@@ -131,6 +131,40 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
     onComplete(session);
     setScreen('debrief');
   }, [mode, onComplete]);
+
+  const pauseTraining = useCallback(() => {
+    if (screen !== 'active' || paused) return;
+    pauseStartedAt.current = performance.now();
+    setPaused(true);
+  }, [paused, screen]);
+
+  const resumeTraining = useCallback(() => {
+    if (!paused) return;
+    const now = performance.now();
+    if (pauseStartedAt.current != null) trialClockStartedAt.current += now - pauseStartedAt.current;
+    pauseStartedAt.current = null;
+    setPaused(false);
+  }, [paused]);
+
+  const repeatSession = useCallback(() => {
+    setTrialIndex(0);
+    setPhaseProgress(0);
+    setYaw(0);
+    setVisited({ left: false, right: false });
+    setAction(undefined);
+    setResults([]);
+    setPaused(false);
+    setInputSource('keyboard');
+    setShowExit(false);
+    setCountdown(3);
+    resultsRef.current = [];
+    pauseStartedAt.current = null;
+    lastRelevantScanAt.current = null;
+    sessionStartedAt.current = new Date().toISOString();
+    trialClockStartedAt.current = performance.now();
+    setMachine(createInitialTrainingState(scenarioToTrainingFlow(queue[0]!)));
+    setScreen('setup');
+  }, [queue]);
 
   useEffect(() => {
     if (screen !== 'countdown') return;
@@ -186,7 +220,12 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat) return;
-      if (event.key === 'Escape') { setPaused((value) => !value); return; }
+      if (event.key === 'Escape') {
+        if (screen !== 'active') return;
+        event.preventDefault();
+        if (paused) resumeTraining(); else pauseTraining();
+        return;
+      }
       if (screen !== 'active' || paused) return;
       if (event.key === 'ArrowLeft' || event.key.toLowerCase() === 'a') { event.preventDefault(); changeYaw(-58, 'keyboard'); }
       if (event.key === 'ArrowRight' || event.key.toLowerCase() === 'd') { event.preventDefault(); changeYaw(58, 'keyboard'); }
@@ -199,13 +238,13 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [changeYaw, machine.phase, paused, scenario.validActions, screen, submitAction]);
+  }, [changeYaw, machine.phase, pauseTraining, paused, resumeTraining, scenario.validActions, screen, submitAction]);
 
   useEffect(() => {
-    const onVisibility = () => { if (document.hidden && screen === 'active') { pauseStartedAt.current = performance.now(); setPaused(true); } };
+    const onVisibility = () => { if (document.hidden) pauseTraining(); };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [screen]);
+  }, [pauseTraining]);
 
   if (screen === 'setup') {
     return (
@@ -259,7 +298,7 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
             <article><span>SCAN-ABDECKUNG</span><strong>{coverage}%</strong><small>Relevante Räume</small></article>
           </div>
           <section className="next-focus"><Eye size={22} /><div><span>NÄCHSTER FOKUS</span><strong>{coverage < 70 ? 'Prüfe beide Schultern, bevor der Ball rollt.' : 'Halte den letzten Scan näher an der Ballannahme.'}</strong></div></section>
-          <div className="debrief-actions"><button className="secondary-button" onClick={() => { setTrialIndex(0); setResults([]); resultsRef.current = []; setAction(undefined); setScreen('setup'); }}><RotateCcw size={17} /> Einheit wiederholen</button><button className="primary-button" onClick={onExit}>Zur Übersicht <ChevronRight size={18} /></button></div>
+          <div className="debrief-actions"><button className="secondary-button" onClick={repeatSession}><RotateCcw size={17} /> Einheit wiederholen</button><button className="primary-button" onClick={onExit}>Zur Übersicht <ChevronRight size={18} /></button></div>
           <p className="evidence-caption">Diese Werte beschreiben deine Leistung in der App. Ein Transfer auf das Spielfeld wird nicht automatisch behauptet.</p>
         </main>
       </div>
@@ -285,7 +324,7 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
       {shouldOcclude && <div className="occlusion-layer"><span className="eyebrow">BILD WEG</span><strong>Handle aus den frühen Informationen.</strong></div>}
       {phase === 'occlusion' && mode === 'situation-memory' && <div className="memory-mask"><span>Situationsbild behalten</span></div>}
       <header className="training-hud top">
-        <button className="hud-button" onClick={() => { pauseStartedAt.current = performance.now(); setPaused(true); }} aria-label="Training pausieren"><CirclePause size={21} /><span>Pause</span></button>
+        <button className="hud-button" onClick={pauseTraining} aria-label="Training pausieren"><CirclePause size={21} /><span>Pause</span></button>
         <div className="hud-center"><span>{meta.eyebrow}</span><strong>Situation {trialIndex + 1} / {queue.length}</strong></div>
         <div className="hud-status"><span className={`status-dot ${cameraLive ? 'on' : ''}`} /><span>{cameraLive ? cameraLabel : 'Manuell'}</span><button onClick={() => onPreferencesChange({ ...preferences, sound: !preferences.sound })} aria-label={preferences.sound ? 'Ton ausschalten' : 'Ton einschalten'}>{preferences.sound ? <Volume2 size={19} /> : <VolumeX size={19} />}</button></div>
       </header>
@@ -311,7 +350,7 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
       <div className="look-controls" aria-label="Blickrichtung steuern"><button onClick={() => changeYaw(-58, 'touch')}>Links</button><button onClick={() => changeYaw(0, 'touch')}>Ball</button><button onClick={() => changeYaw(58, 'touch')}>Rechts</button></div>
       {paused && (
         <div className="pause-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title">
-          <div className="pause-card"><span className="eyebrow">TRAINING PAUSIERT</span><h2 id="pause-title">Kurz sammeln.</h2><p>Dein aktueller Versuch bleibt an derselben Stelle.</p><button className="primary-button full" onClick={() => { const now = performance.now(); if (pauseStartedAt.current != null) trialClockStartedAt.current += now - pauseStartedAt.current; pauseStartedAt.current = null; setPaused(false); }}>Fortsetzen</button><button className="secondary-button full" onClick={() => setShowExit(true)}>Einheit beenden</button></div>
+          <div className="pause-card"><span className="eyebrow">TRAINING PAUSIERT</span><h2 id="pause-title">Kurz sammeln.</h2><p>Dein aktueller Versuch bleibt an derselben Stelle.</p><button className="primary-button full" onClick={resumeTraining}>Fortsetzen</button><button className="secondary-button full" onClick={() => setShowExit(true)}>Einheit beenden</button></div>
         </div>
       )}
       {showExit && (
