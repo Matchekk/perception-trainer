@@ -23,7 +23,7 @@ export function TrainingView({ onStart }: { onStart: (mode: ModeId) => void }) {
             </div>
             <h2>{meta.title}</h2>
             <p>{meta.description}</p>
-            <div className="training-facts"><span><Clock3 size={15} /> {meta.duration}</span><span><Layers3 size={15} /> {new Set(scenariosForMode(mode).map((scenario) => scenario.familyId)).size} Szenariofamilien</span></div>
+            <div className="training-facts"><span><Clock3 size={15} /> {meta.duration}</span><span><Layers3 size={15} /> {scenariosForMode(mode).filter((scenario) => scenario.split === 'train').length} Spielsituationen</span></div>
             <button className="secondary-button" onClick={() => onStart(mode)}>Training öffnen <ArrowUpRight size={17} /></button>
           </article>
         ))}

@@ -226,7 +226,7 @@ export function Scene3D(props: Scene3DProps) {
       <Canvas
         className="training-canvas"
         dpr={[1, 1.75]}
-        shadows
+        shadows="basic"
         camera={{ position: [0, 1.72, 6.2], fov: 74, near: 0.05, far: 100 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         fallback={fallback}

@@ -23,7 +23,7 @@ interface TrainingSessionProps {
 function buildTrialQueue(mode: ModeId, previousSessions: readonly SessionRecord[]): AppScenario[] {
   const training = scenariosForMode(mode).filter((scenario) => scenario.split === 'train');
   if (!training.length) throw new Error(`No training scenarios available for ${mode}`);
-  if (mode === 'pressure-receive') return Array.from({ length: 4 }, (_, index) => training[index % training.length]!);
+  if (mode === 'pressure-receive') return training;
   let adaptive = createFootballDifficultyState({ decisionWindowMs: training[0]!.decisionWindowMs });
   for (const session of previousSessions.filter((item) => item.mode === mode && item.split === 'train')) {
     adaptive = adaptDifficulty(adaptive, {
@@ -33,7 +33,11 @@ function buildTrialQueue(mode: ModeId, previousSessions: readonly SessionRecord[
     }).state;
   }
   const windowMs = difficultyValue(adaptive, 'decisionWindowMs');
-  return Array.from({ length: 4 }, (_, index) => ({ ...training[index % training.length]!, decisionWindowMs: windowMs }));
+  const windowDeltaMs = windowMs - training[0]!.decisionWindowMs;
+  return training.map((scenario) => ({
+    ...scenario,
+    decisionWindowMs: Math.max(900, scenario.decisionWindowMs + windowDeltaMs),
+  }));
 }
 
 function startScenarioMachine(scenario: AppScenario): TrainingMachineState {
@@ -267,7 +271,7 @@ export function TrainingSession({ mode, previousSessions, preferences, onPrefere
             </div>
             {cameraRequested && <p className="privacy-note"><Camera size={16} /> Die Kamera erkennt ungefähre Kopfbewegungen lokal auf deinem Gerät. Sie misst keine Augenbewegungen und speichert keine Bilder. {headTracking.message}</p>}
             <button className="primary-button large full" onClick={() => { setCountdown(3); setScreen('countdown'); }}>Probe & Einheit starten <ChevronRight size={19} /></button>
-            <p className="setup-note">4 Situationen · adaptives Entscheidungsfenster {scenario.decisionWindowMs} ms · als Training gewertet</p>
+            <p className="setup-note">{queue.length} Situationen · adaptives Entscheidungsfenster {scenario.decisionWindowMs} ms · als Training gewertet</p>
           </section>
         </main>
       </div>
